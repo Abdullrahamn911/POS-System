@@ -1,0 +1,521 @@
+@model Order
+@using System.Text.Encodings.Web
+
+<!-- Import Google Fonts and Bootstrap Icons for a modern feel -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+  .create-order-container {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 2rem 1rem;
+  }
+
+  .order-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @@media (min-width: 992px) {
+    .order-grid {
+      grid-template-columns: 1.2fr 1.8fr;
+    }
+  }
+
+  .form-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+    height: fit-content;
+  }
+
+  .card-title {
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .custom-label {
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .custom-input {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.95rem;
+    color: #1e293b;
+    background-color: #f8fafc;
+    transition: all 0.2s ease;
+  }
+
+  .custom-input:focus {
+    border-color: #6366f1;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    outline: none;
+  }
+
+  .btn-submit {
+    background-color: #d97706;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    width: 100%;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 6px -1px rgba(217, 119, 6, 0.2);
+  }
+
+  .btn-submit:hover {
+    background-color: #b45309;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 15px -3px rgba(217, 119, 6, 0.3);
+  }
+
+  .btn-cancel {
+    color: #64748b;
+    background-color: transparent;
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: block;
+    margin-top: 0.75rem;
+  }
+
+  .btn-cancel:hover {
+    background-color: #f1f5f9;
+    color: #334155;
+  }
+
+  .product-item-img {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .price-summary-card {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    color: #475569;
+  }
+
+  .summary-row.total {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 0.75rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: #0f172a;
+  }
+
+  .selected-products-table th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #64748b;
+    font-weight: 600;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.75rem;
+  }
+
+  .selected-products-table td {
+    vertical-align: middle;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn-qty {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-qty:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+  }
+
+  .btn-remove-item {
+    color: #ef4444;
+    background-color: #fef2f2;
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+
+  .btn-remove-item:hover {
+    color: #ffffff;
+    background-color: #ef4444;
+  }
+</style>
+
+<div class="create-order-container">
+  <div class="mb-4">
+    <h1 class="fw-bold" style="color: #0f172a;">Create POS Order</h1>
+    <p class="text-muted">Fill in details and choose multiple products to create an order.</p>
+  </div>
+
+  <form asp-action="SaveCreate" id="orderForm" class="needs-validation" novalidate>
+    <div class="order-grid">
+      <!-- Left Column: Order General Info & Calculations -->
+      <div class="form-card">
+        <h2 class="card-title">
+          <i class="bi bi-info-circle text-primary"></i> Order Info
+        </h2>
+
+        <div class="mb-3">
+          <label asp-for="CustomerId" class="form-label custom-label">Customer</label>
+          <select asp-for="CustomerId" class="form-select custom-input" required>
+            <option value="">-- Select Customer --</option>
+            @foreach (var customer in ViewBag.Customers)
+            {
+              <option value="@customer.Id">@customer.Name</option>
+            }
+          </select>
+          <span asp-validation-for="CustomerId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+          <label asp-for="EmployeeID" class="form-label custom-label">Employee</label>
+          <select asp-for="EmployeeID" class="form-select custom-input" required>
+            <option value="">-- Select Employee --</option>
+            @foreach (var employee in ViewBag.Employees)
+            {
+              <option value="@employee.EmployeeID">@employee.Name</option>
+            }
+          </select>
+          <span asp-validation-for="EmployeeID" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+          <label asp-for="OrderDate" class="form-label custom-label">Order Date & Time</label>
+          <input asp-for="OrderDate" type="datetime-local" class="form-control custom-input" value="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" required />
+          <span asp-validation-for="OrderDate" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+          <label asp-for="Status" class="form-label custom-label">Payment Status</label>
+          <select asp-for="Status" class="form-select custom-input" required>
+            <option value="Cash">Cash</option>
+            <option value="Visa">Visa</option>
+          </select>
+          <span asp-validation-for="Status" class="text-danger"></span>
+        </div>
+
+        <!-- Hidden input for Total Amount to submit to server -->
+        <input asp-for="TotalAmount" type="hidden" id="inputTotalAmount" value="0" />
+
+        <div class="price-summary-card">
+          <h4 class="fw-bold mb-3" style="font-size: 1rem; color: #1e293b;">Payment Details</h4>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="labelSubtotal">£0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (14%)</span>
+            <span id="labelTax">£0.00</span>
+          </div>
+          <div class="summary-row total">
+            <span>Grand Total</span>
+            <span id="labelGrandTotal">£0.00</span>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-cart-check-fill"></i> Complete Order
+          </button>
+          <a asp-action="GetAllOrders" class="btn-cancel">
+            Cancel
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Column: Products Selection and Cart -->
+      <div class="form-card">
+        <h2 class="card-title">
+          <i class="bi bi-box-seam text-primary"></i> Product Selection
+        </h2>
+
+        <!-- Product Selector Dropdown -->
+        <div class="row g-2 align-items-end mb-4">
+          <div class="col-md-8">
+            <label class="form-label custom-label">Select Product</label>
+            <select id="productPicker" class="form-select custom-input">
+              <option value="">-- Choose a product to add --</option>
+              @foreach (var product in ViewBag.Products)
+              {
+                <option value="@product.ProductID">
+                  @product.Name - £@product.Price.ToString("F2") (Stock: @product.StockQuantity)
+                </option>
+              }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <button type="button" class="btn-submit w-100" id="btnAddProduct" style="height: 46px;">
+              <i class="bi bi-plus-lg"></i> Add to Order
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected Products List -->
+        <div class="table-responsive">
+          <table class="table selected-products-table">
+            <thead>
+              <tr>
+                <th style="width: 15%">Image</th>
+                <th style="width: 35%">Product</th>
+                <th style="width: 15%">Price</th>
+                <th style="width: 20%">Quantity</th>
+                <th style="width: 15%">Subtotal</th>
+                <th style="width: 5%"></th>
+              </tr>
+            </thead>
+            <tbody id="selectedProductsBody">
+              <!-- Dynamically populated via JavaScript -->
+              <tr id="emptyRow">
+                <td colspan="6" class="text-center py-4 text-muted">
+                  <i class="bi bi-cart-x" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                  No products added yet.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Safe mapping of product database values to JavaScript objects
+  const availableProducts = [
+    @foreach (var p in ViewBag.Products)
+    {
+      <text>{
+        id: @p.ProductID,
+        name: "@Html.Raw(JavaScriptEncoder.Default.Encode(p.Name))",
+        price: @p.Price,
+        imagePath: "@(string.IsNullOrEmpty(p.ImagePath) ? "" : p.ImagePath)",
+        stock: @p.StockQuantity
+      },</text>
+    }
+  ];
+
+  let selectedItems = [];
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const btnAddProduct = document.getElementById("btnAddProduct");
+    const productPicker = document.getElementById("productPicker");
+    const selectedProductsBody = document.getElementById("selectedProductsBody");
+    const orderForm = document.getElementById("orderForm");
+
+    btnAddProduct.addEventListener("click", () => {
+      const productId = parseInt(productPicker.value);
+      if (isNaN(productId)) return;
+
+      const product = availableProducts.find(p => p.id === productId);
+      if (!product) return;
+
+      // Check if product already exists in selected list
+      const existing = selectedItems.find(item => item.productId === productId);
+      if (existing) {
+        if (existing.quantity < product.stock) {
+          existing.quantity++;
+        } else {
+          alert(`Cannot add more. Stock limit of ${product.stock} reached.`);
+        }
+      } else {
+        if (product.stock > 0) {
+          selectedItems.push({
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+            imagePath: product.imagePath,
+            stock: product.stock,
+            quantity: 1
+          });
+        } else {
+          alert("This product is out of stock.");
+        }
+      }
+
+      productPicker.value = "";
+      renderSelectedProducts();
+    });
+
+    orderForm.addEventListener("submit", (e) => {
+      if (selectedItems.length === 0) {
+        e.preventDefault();
+        alert("Please add at least one product to the order.");
+      }
+    });
+  });
+
+  function renderSelectedProducts() {
+    const body = document.getElementById("selectedProductsBody");
+    body.innerHTML = "";
+
+    if (selectedItems.length === 0) {
+      body.innerHTML = `
+        <tr id="emptyRow">
+          <td colspan="6" class="text-center py-4 text-muted">
+            <i class="bi bi-cart-x" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+            No products added yet.
+          </td>
+        </tr>`;
+      calculateTotals();
+      return;
+    }
+
+    selectedItems.forEach((item, index) => {
+      const row = document.createElement("tr");
+
+      // Image column
+      const imgTd = document.createElement("td");
+      if (item.imagePath) {
+        imgTd.innerHTML = `<img src="${item.imagePath}" alt="${item.name}" class="product-item-img" />`;
+      } else {
+        imgTd.innerHTML = `
+          <div class="d-flex align-items-center justify-content-center bg-light text-muted" style="width: 50px; height: 50px; border-radius: 8px; border: 1px solid #dee2e6;">
+            <i class="bi bi-image"></i>
+          </div>`;
+      }
+      row.appendChild(imgTd);
+
+      // Name & hidden inputs for model binding (name formats: OrderItems[i].ProductId, OrderItems[i].Quantity)
+      const nameTd = document.createElement("td");
+      nameTd.innerHTML = `
+        <div class="fw-semibold">${item.name}</div>
+        <input type="hidden" name="OrderItems[${index}].ProductId" value="${item.productId}" />
+      `;
+      row.appendChild(nameTd);
+
+      // Unit Price
+      const priceTd = document.createElement("td");
+      priceTd.textContent = `£${item.price.toFixed(2)}`;
+      row.appendChild(priceTd);
+
+      // Quantity Selector with validation limits
+      const qtyTd = document.createElement("td");
+      qtyTd.innerHTML = `
+        <div class="quantity-control">
+          <button type="button" class="btn-qty" onclick="changeQty(${index}, -1)">-</button>
+          <input type="number" name="OrderItems[${index}].Quantity" class="form-control text-center p-0" 
+                 value="${item.quantity}" style="width: 45px; height: 28px; font-size: 0.9rem;" readonly />
+          <button type="button" class="btn-qty" onclick="changeQty(${index}, 1)">+</button>
+        </div>
+      `;
+      row.appendChild(qtyTd);
+
+      // Subtotal
+      const subtotalTd = document.createElement("td");
+      subtotalTd.className = "fw-semibold";
+      subtotalTd.textContent = `£${(item.price * item.quantity).toFixed(2)}`;
+      row.appendChild(subtotalTd);
+
+      // Remove button
+      const removeTd = document.createElement("td");
+      removeTd.className = "text-end";
+      removeTd.innerHTML = `
+        <button type="button" class="btn-remove-item" onclick="removeItem(${index})">
+          <i class="bi bi-trash-fill"></i>
+        </button>
+      `;
+      row.appendChild(removeTd);
+
+      body.appendChild(row);
+    });
+
+    calculateTotals();
+  }
+
+  function changeQty(index, delta) {
+    const item = selectedItems[index];
+    const newQty = item.quantity + delta;
+
+    if (newQty >= 1 && newQty <= item.stock) {
+      item.quantity = newQty;
+      renderSelectedProducts();
+    } else if (newQty > item.stock) {
+      alert(`Only ${item.stock} items available in stock.`);
+    }
+  }
+
+  function removeItem(index) {
+    selectedItems.splice(index, 1);
+    renderSelectedProducts();
+  }
+
+  function calculateTotals() {
+    let subtotal = 0;
+    selectedItems.forEach(item => {
+      subtotal += item.price * item.quantity;
+    });
+
+    const tax = subtotal * 0.14;
+    const grandTotal = subtotal + tax;
+
+    document.getElementById("labelSubtotal").textContent = `£${subtotal.toFixed(2)}`;
+    document.getElementById("labelTax").textContent = `£${tax.toFixed(2)}`;
+    document.getElementById("labelGrandTotal").textContent = `£${grandTotal.toFixed(2)}`;
+    document.getElementById("inputTotalAmount").value = grandTotal.toFixed(2);
+  }
+</script>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+}

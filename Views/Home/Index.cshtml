@@ -1,0 +1,149 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<style>
+    .dashboard-container {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        padding: 2rem 1rem;
+    }
+
+    .dashboard-header {
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-title {
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 1.75rem;
+        margin: 0;
+    }
+
+    .dashboard-subtitle {
+        color: #64748b;
+        font-size: 0.95rem;
+        margin-top: 0.25rem;
+    }
+
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .nav-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 1.75rem;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.04);
+        display: block;
+    }
+
+        .nav-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.15);
+            border-color: #c7d2fe;
+        }
+
+    .nav-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .nav-title {
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .nav-desc {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+
+    .bg-indigo {
+        background-color: #eef2ff;
+        color: #4f46e5;
+    }
+
+    .bg-green {
+        background-color: #ecfdf5;
+        color: #059669;
+    }
+
+    .bg-amber {
+        background-color: #fffbeb;
+        color: #d97706;
+    }
+
+    .bg-rose {
+        background-color: #fef2f2;
+        color: #e11d48;
+    }
+
+    .bg-sky {
+        background-color: #f0f9ff;
+        color: #0284c7;
+    }
+
+    .bg-violet {
+        background-color: #f5f3ff;
+        color: #7c3aed;
+    }
+</style>
+
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">POS Dashboard</h1>
+        <p class="dashboard-subtitle">Manage your store's categories, products, orders, employees, customers and suppliers.</p>
+    </div>
+
+    <div class="cards-grid">
+        <a asp-controller="Category" asp-action="GetAllCategories" class="nav-card">
+            <div class="nav-icon bg-indigo"><i class="bi bi-tags-fill"></i></div>
+            <div class="nav-title">Categories</div>
+            <p class="nav-desc">Organize your inventory into categories.</p>
+        </a>
+
+        <a asp-controller="Products" asp-action="Index" class="nav-card">
+            <div class="nav-icon bg-green"><i class="bi bi-box-seam-fill"></i></div>
+            <div class="nav-title">Products</div>
+            <p class="nav-desc">View, add, edit and manage products.</p>
+        </a>
+
+        <a asp-controller="Orders" asp-action="GetAllOrders" class="nav-card">
+            <div class="nav-icon bg-amber"><i class="bi bi-receipt"></i></div>
+            <div class="nav-title">Orders</div>
+            <p class="nav-desc">Track and manage customer orders.</p>
+        </a>
+
+        <a asp-controller="Employee" asp-action="GetAllEmployees" class="nav-card">
+            <div class="nav-icon bg-rose"><i class="bi bi-person-badge-fill"></i></div>
+            <div class="nav-title">Employees</div>
+            <p class="nav-desc">Manage staff records and positions.</p>
+        </a>
+
+        <a asp-controller="Customers" asp-action="GetAllCustomers" class="nav-card">
+            <div class="nav-icon bg-sky"><i class="bi bi-people-fill"></i></div>
+            <div class="nav-title">Customers</div>
+            <p class="nav-desc">View and manage customer information.</p>
+        </a>
+
+        <a asp-controller="Supplier" asp-action="ViewAllSuppliers" class="nav-card">
+            <div class="nav-icon bg-violet"><i class="bi bi-truck"></i></div>
+            <div class="nav-title">Suppliers</div>
+            <p class="nav-desc">Manage supplier contacts and details.</p>
+        </a>
+    </div>
+</div>
